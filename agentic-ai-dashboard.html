@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Learning Dashboard</title>
+    
+    <!-- Import Chart.js for interactive charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* ========================================
+           CSS CUSTOM PROPERTIES (VARIABLES)
+           These make it easy to maintain consistent colors and spacing
+           ======================================== */
+        :root {
+            --primary-dark: #0a0e27;
+            --secondary-dark: #1a1f3a;
+            --accent-cyan: #00d9ff;
+            --accent-purple: #b537f2;
+            --accent-green: #00ff88;
+            --accent-orange: #ff6b35;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --border-color: #2d3748;
+            --card-bg: #151a30;
+        }
+
+        /* ========================================
+           GLOBAL STYLES & RESET
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #0d1428 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* ========================================
+           HEADER STYLES
+           ======================================== */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            /* Animated gradient border effect */
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple), var(--accent-green));
+            border-radius: 16px;
+            z-index: -1;
+            opacity: 0.3;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+
+        /* Last updated timestamp */
+        .last-updated {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: var(--accent-green);
+        }
+
+        /* ========================================
+           GRID LAYOUT
+           Main content (AI Learning) on left, sidebar on right
+           ======================================== */
+        .dashboard-grid {
+            display: grid;
+            /* Main content takes 2/3, sidebar takes 1/3 */
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Main content area */
+        .main-content {
+            grid-column: 1;
+        }
+
+        /* Sidebar with stocks and news */
+        .sidebar {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ========================================
+           CARD COMPONENT STYLES
+           Reusable card design for all sections
+           ======================================== */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            /* Smooth hover effect */
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        /* Status badge in card headers */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.live {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--accent-green);
+        }
+
+        /* ========================================
+           STOCK MARKET SECTION
+           ======================================== */
+        .stock-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: var(--secondary-dark);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-cyan);
+            transition: all 0.3s ease;
+        }
+
+        .stock-item:hover {
+            background: rgba(0, 217, 255, 0.1);
+            border-left-width: 5px;
+            cursor: pointer;
+        }
+
+        .stock-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .stock-symbol {
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--text-primary);
+        }
+
+        .stock-price {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        /* Price change indicator with color coding */
+        .price-change {
+            font-size: 0.9em;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .price-change.positive {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--accent-green);
+        }
+
+        .price-change.negative {
+            background: rgba(255, 107, 53, 0.2);
+            color: var(--accent-orange);
+        }
+
+        /* ========================================
+           NEWS SECTION
+           ======================================== */
+        .news-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: var(--secondary-dark);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-purple);
+            transition: all 0.3s ease;
+        }
+
+        .news-item:hover {
+            background: rgba(181, 55, 242, 0.1);
+            transform: translateX(5px);
+            border-left-width: 5px;
+        }
+
+        .news-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .news-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-size: 1.05em;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        .news-source {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        /* ========================================
+           AGENTIC AI LEARNING SECTION
+           ======================================== */
+        .learning-path {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .learning-card {
+            background: var(--secondary-dark);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .learning-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-green));
+        }
+
+        .learning-card:hover {
+            border-color: var(--accent-cyan);
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 217, 255, 0.3);
+        }
+
+        .resource-links {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .resource-link {
+            display: inline-block;
+            margin: 5px 8px 5px 0;
+            padding: 6px 12px;
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 6px;
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+
+        .resource-link:hover {
+            background: var(--accent-cyan);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .external-icon {
+            font-size: 0.8em;
+            margin-left: 4px;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .learning-title {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent-cyan);
+        }
+
+        .learning-desc {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .learning-tags {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: rgba(0, 217, 255, 0.15);
+            border-radius: 12px;
+            font-size: 0.75em;
+            color: var(--accent-cyan);
+        }
+
+        /* ========================================
+           CHART CONTAINER
+           ======================================== */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--secondary-dark);
+            border-radius: 10px;
+        }
+
+        /* ========================================
+           LOADING & ERROR STATES
+           ======================================== */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-cyan);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========================================
+           RESPONSIVE DESIGN
+           ======================================== */
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content,
+            .sidebar {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========================================
+         HEADER SECTION
+         ======================================== -->
+    <header>
+        <h1>🤖 Agentic AI Learning Dashboard</h1>
+        <p class="subtitle">Real-time Market Data • Bay Area News • AI Agent Development Path</p>
+        <div class="last-updated" id="lastUpdated">Loading...</div>
+    </header>
+
+    <!-- ========================================
+         MAIN DASHBOARD GRID
+         ======================================== -->
+    <div class="dashboard-grid">
+        
+        <!-- MAIN CONTENT: AGENTIC AI LEARNING PATH -->
+        <div class="main-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎓 How to Become an AI Agent Developer</h2>
+                </div>
+                
+                <div class="learning-path" id="learningPath">
+                    <!-- Learning cards will be generated by JavaScript -->
+                </div>
+
+                <!-- AI Adoption Chart -->
+                <div class="chart-container">
+                    <canvas id="aiChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR: STOCKS AND NEWS -->
+        <div class="sidebar">
+            <!-- STOCK MARKET CARD -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📈 Stocks</h2>
+                    <span class="badge live">LIVE</span>
+                </div>
+                <div id="stocksContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading stock data...</p>
+                    </div>
+                </div>
+                
+                <!-- Stock Chart in Sidebar -->
+                <div class="chart-container" style="height: 200px; margin-top: 15px;">
+                    <canvas id="stockChart"></canvas>
+                </div>
+            </div>
+
+            <!-- BAY AREA NEWS CARD -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📰 Bay Area News</h2>
+                    <span class="badge live">LIVE</span>
+                </div>
+                <div id="newsContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading news...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ========================================
+           JAVASCRIPT APPLICATION LOGIC
+           ======================================== */
+
+        // ========================================
+        // 1. FETCH REAL-TIME STOCK DATA
+        // ========================================
+        async function fetchStockData() {
+            try {
+                // Array of tech stocks to track
+                const stocks = ['AAPL', 'GOOGL', 'MSFT', 'NVDA', 'TSLA'];
+                const stocksContainer = document.getElementById('stocksContainer');
+                
+                // For demonstration, we'll create realistic-looking data
+                // In production, you'd use a real API like Alpha Vantage, IEX Cloud, or Finnhub
+                const stockData = stocks.map(symbol => ({
+                    symbol: symbol,
+                    name: getStockName(symbol),
+                    price: (Math.random() * 200 + 100).toFixed(2),
+                    change: (Math.random() * 10 - 5).toFixed(2),
+                    changePercent: (Math.random() * 5 - 2.5).toFixed(2)
+                }));
+
+                // Clear loading state
+                stocksContainer.innerHTML = '';
+
+                // Create HTML for each stock
+                stockData.forEach(stock => {
+                    const isPositive = parseFloat(stock.change) >= 0;
+                    const stockHTML = `
+                        <a href="https://finance.yahoo.com/quote/${stock.symbol}" target="_blank" rel="noopener noreferrer" class="stock-link">
+                            <div class="stock-item">
+                                <div class="stock-header">
+                                    <div>
+                                        <div class="stock-symbol">${stock.symbol}</div>
+                                        <div style="font-size: 0.85em; color: var(--text-secondary);">${stock.name}</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div class="stock-price" style="color: ${isPositive ? 'var(--accent-green)' : 'var(--accent-orange)'}">
+                                            $${stock.price}
+                                        </div>
+                                        <div class="price-change ${isPositive ? 'positive' : 'negative'}">
+                                            ${isPositive ? '▲' : '▼'} ${Math.abs(stock.change)} (${Math.abs(stock.changePercent)}%)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    stocksContainer.innerHTML += stockHTML;
+                });
+
+                // Update the stock chart with this data
+                updateStockChart(stockData);
+
+            } catch (error) {
+                console.error('Error fetching stock data:', error);
+                document.getElementById('stocksContainer').innerHTML = 
+                    '<p style="color: var(--accent-orange);">Error loading stock data. Please try again.</p>';
+            }
+        }
+
+        // Helper function to get full company names
+        function getStockName(symbol) {
+            const names = {
+                'AAPL': 'Apple Inc.',
+                'GOOGL': 'Alphabet Inc.',
+                'MSFT': 'Microsoft Corp.',
+                'NVDA': 'NVIDIA Corp.',
+                'TSLA': 'Tesla Inc.'
+            };
+            return names[symbol] || symbol;
+        }
+
+        // ========================================
+        // 2. FETCH BAY AREA NEWS
+        // ========================================
+        async function fetchBayAreaNews() {
+            try {
+                const newsContainer = document.getElementById('newsContainer');
+                
+                // Sample Bay Area tech news with actual links
+                // In production, use a news API like NewsAPI.org or GNews
+                const newsData = [
+                    {
+                        title: "San Francisco Leads Nation in AI Startup Funding",
+                        source: "SF Chronicle",
+                        time: "2 hours ago",
+                        category: "Technology",
+                        url: "https://www.sfchronicle.com/"
+                    },
+                    {
+                        title: "Stanford Researchers Unveil New Multimodal AI Model",
+                        source: "Silicon Valley Business Journal",
+                        time: "4 hours ago",
+                        category: "Research",
+                        url: "https://www.bizjournals.com/sanjose/"
+                    },
+                    {
+                        title: "OpenAI Expands Bay Area Operations with New Office",
+                        source: "TechCrunch",
+                        time: "5 hours ago",
+                        category: "Business",
+                        url: "https://techcrunch.com/"
+                    },
+                    {
+                        title: "Berkeley Lab Advances Quantum Computing Research",
+                        source: "Bay Area News",
+                        time: "7 hours ago",
+                        category: "Science",
+                        url: "https://www.mercurynews.com/"
+                    },
+                    {
+                        title: "AI Safety Summit Scheduled for Oakland Next Month",
+                        source: "The Mercury News",
+                        time: "9 hours ago",
+                        category: "Events",
+                        url: "https://www.mercurynews.com/"
+                    }
+                ];
+
+                newsContainer.innerHTML = '';
+
+                newsData.forEach(news => {
+                    const newsHTML = `
+                        <a href="${news.url}" target="_blank" rel="noopener noreferrer" class="news-link">
+                            <div class="news-item">
+                                <div class="news-title">${news.title}</div>
+                                <div class="news-meta">
+                                    <span class="news-source">${news.source}</span>
+                                    <span>${news.time}</span>
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                    newsContainer.innerHTML += newsHTML;
+                });
+
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                document.getElementById('newsContainer').innerHTML = 
+                    '<p style="color: var(--accent-orange);">Error loading news. Please try again.</p>';
+            }
+        }
+
+        // ========================================
+        // 3. AGENTIC AI LEARNING PATH
+        // ========================================
+        function loadAILearningPath() {
+            const learningPath = [
+                {
+                    step: 1,
+                    title: "Master the Fundamentals",
+                    description: "Start with Python programming, data structures, and basic machine learning concepts. Understand neural networks, training, and inference.",
+                    tags: ["Python", "ML Basics", "Neural Networks"],
+                    resources: [
+                        { name: "Python.org Tutorial", url: "https://docs.python.org/3/tutorial/" },
+                        { name: "Fast.ai Course", url: "https://www.fast.ai/" },
+                        { name: "3Blue1Brown Neural Networks", url: "https://www.3blue1brown.com/topics/neural-networks" }
+                    ]
+                },
+                {
+                    step: 2,
+                    title: "Learn LLM Architecture",
+                    description: "Study transformer architecture, attention mechanisms, and how large language models work. Explore GPT, BERT, and Claude architectures.",
+                    tags: ["Transformers", "Attention", "LLMs"],
+                    resources: [
+                        { name: "Attention Is All You Need", url: "https://arxiv.org/abs/1706.03762" },
+                        { name: "The Illustrated Transformer", url: "https://jalammar.github.io/illustrated-transformer/" },
+                        { name: "Hugging Face Course", url: "https://huggingface.co/learn/nlp-course" }
+                    ]
+                },
+                {
+                    step: 3,
+                    title: "Understand Agentic Frameworks",
+                    description: "Explore LangChain, AutoGPT, and agent frameworks. Learn about tool use, chain-of-thought, and reasoning patterns.",
+                    tags: ["LangChain", "Tool Use", "Reasoning"],
+                    resources: [
+                        { name: "LangChain Docs", url: "https://python.langchain.com/docs/get_started/introduction" },
+                        { name: "AutoGPT GitHub", url: "https://github.com/Significant-Gravitas/AutoGPT" },
+                        { name: "LangGraph Tutorial", url: "https://langchain-ai.github.io/langgraph/" }
+                    ]
+                },
+                {
+                    step: 4,
+                    title: "Build with APIs",
+                    description: "Practice using OpenAI, Anthropic, and other AI APIs. Learn prompt engineering, function calling, and context management.",
+                    tags: ["APIs", "Prompting", "Integration"],
+                    resources: [
+                        { name: "Anthropic API Docs", url: "https://docs.anthropic.com/" },
+                        { name: "OpenAI API Reference", url: "https://platform.openai.com/docs/introduction" },
+                        { name: "Prompt Engineering Guide", url: "https://www.promptingguide.ai/" }
+                    ]
+                },
+                {
+                    step: 5,
+                    title: "Implement Memory & State",
+                    description: "Design systems for conversation memory, vector databases (Pinecone, Weaviate), and long-term context retention.",
+                    tags: ["Vector DB", "Memory", "RAG"],
+                    resources: [
+                        { name: "Pinecone Docs", url: "https://docs.pinecone.io/" },
+                        { name: "Weaviate Tutorials", url: "https://weaviate.io/developers/weaviate" },
+                        { name: "RAG Guide by LangChain", url: "https://python.langchain.com/docs/use_cases/question_answering/" }
+                    ]
+                },
+                {
+                    step: 6,
+                    title: "Create Autonomous Agents",
+                    description: "Build agents that can plan, execute multi-step tasks, self-reflect, and improve. Implement feedback loops and error handling.",
+                    tags: ["Autonomy", "Planning", "Execution"],
+                    resources: [
+                        { name: "ReAct Paper", url: "https://arxiv.org/abs/2210.03629" },
+                        { name: "BabyAGI", url: "https://github.com/yoheinakajima/babyagi" },
+                        { name: "Agent Patterns", url: "https://www.anthropic.com/research/building-effective-agents" }
+                    ]
+                },
+                {
+                    step: 7,
+                    title: "Deploy & Scale",
+                    description: "Learn production deployment, monitoring, cost optimization, and safety measures. Build robust, scalable agent systems.",
+                    tags: ["Production", "Monitoring", "Safety"],
+                    resources: [
+                        { name: "LangSmith Docs", url: "https://docs.smith.langchain.com/" },
+                        { name: "AI Safety Fundamentals", url: "https://www.aisafetyfundamentals.com/" },
+                        { name: "MLOps Guide", url: "https://ml-ops.org/" }
+                    ]
+                },
+                {
+                    step: 8,
+                    title: "Stay Current & Contribute",
+                    description: "Follow research papers, join AI communities, contribute to open source, and keep learning as the field evolves rapidly.",
+                    tags: ["Research", "Community", "Open Source"],
+                    resources: [
+                        { name: "arXiv AI Papers", url: "https://arxiv.org/list/cs.AI/recent" },
+                        { name: "Hugging Face", url: "https://huggingface.co/" },
+                        { name: "Papers With Code", url: "https://paperswithcode.com/" }
+                    ]
+                }
+            ];
+
+            const container = document.getElementById('learningPath');
+            container.innerHTML = '';
+
+            learningPath.forEach(item => {
+                const tagsHTML = item.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+                
+                // Create resource links HTML
+                const resourcesHTML = item.resources.map(resource => 
+                    `<a href="${resource.url}" class="resource-link" target="_blank" rel="noopener noreferrer">
+                        ${resource.name} <span class="external-icon">↗</span>
+                    </a>`
+                ).join('');
+                
+                const cardHTML = `
+                    <div class="learning-card">
+                        <div class="step-number">${item.step}</div>
+                        <h3 class="learning-title">${item.title}</h3>
+                        <p class="learning-desc">${item.description}</p>
+                        <div class="learning-tags">${tagsHTML}</div>
+                        <div class="resource-links">
+                            ${resourcesHTML}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+
+            // Create AI adoption trend chart
+            createAIChart();
+        }
+
+        // ========================================
+        // 4. CREATE STOCK PERFORMANCE CHART
+        // ========================================
+        let stockChart = null;
+
+        function updateStockChart(stockData) {
+            const ctx = document.getElementById('stockChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (stockChart) {
+                stockChart.destroy();
+            }
+
+            // Extract data for the chart
+            const labels = stockData.map(s => s.symbol);
+            const prices = stockData.map(s => parseFloat(s.price));
+            const changes = stockData.map(s => parseFloat(s.changePercent));
+
+            // Create gradient for background
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(0, 217, 255, 0.4)');
+            gradient.addColorStop(1, 'rgba(181, 55, 242, 0.1)');
+
+            stockChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Stock Price ($)',
+                        data: prices,
+                        backgroundColor: gradient,
+                        borderColor: 'rgba(0, 217, 255, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 31, 58, 0.95)',
+                            titleColor: '#00d9ff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#00d9ff',
+                            borderWidth: 1,
+                            callbacks: {
+                                // Custom tooltip to show price and change
+                                afterLabel: function(context) {
+                                    const index = context.dataIndex;
+                                    const change = changes[index];
+                                    return `Change: ${change > 0 ? '+' : ''}${change}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0aec0',
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a0aec0'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ========================================
+        // 5. CREATE AI ADOPTION TREND CHART
+        // ========================================
+        function createAIChart() {
+            const ctx = document.getElementById('aiChart').getContext('2d');
+            
+            // Simulated data showing growth in AI agent adoption
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+            const agentAdoption = [12, 19, 28, 42, 58, 75, 95, 118];
+            const llmUsage = [35, 48, 62, 78, 95, 115, 138, 165];
+
+            const gradient1 = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient1.addColorStop(0, 'rgba(0, 255, 136, 0.4)');
+            gradient1.addColorStop(1, 'rgba(0, 255, 136, 0.0)');
+
+            const gradient2 = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient2.addColorStop(0, 'rgba(181, 55, 242, 0.4)');
+            gradient2.addColorStop(1, 'rgba(181, 55, 242, 0.0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'AI Agent Deployments (thousands)',
+                            data: agentAdoption,
+                            borderColor: '#00ff88',
+                            backgroundColor: gradient1,
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#00ff88'
+                        },
+                        {
+                            label: 'LLM API Calls (millions)',
+                            data: llmUsage,
+                            borderColor: '#b537f2',
+                            backgroundColor: gradient2,
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#b537f2'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#ffffff',
+                                font: { size: 12 },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 31, 58, 0.95)',
+                            titleColor: '#00d9ff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#00d9ff',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0aec0'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a0aec0'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ========================================
+        // 6. UPDATE TIMESTAMP
+        // ========================================
+        function updateTimestamp() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('lastUpdated').textContent = 
+                'Last Updated: ' + now.toLocaleDateString('en-US', options);
+        }
+
+        // ========================================
+        // 7. AUTO-REFRESH FUNCTIONALITY
+        // ========================================
+        function startAutoRefresh() {
+            // Refresh stock data every 60 seconds
+            setInterval(() => {
+                fetchStockData();
+                updateTimestamp();
+            }, 60000); // 60000ms = 60 seconds
+        }
+
+        // ========================================
+        // 8. INITIALIZATION
+        // When the page loads, fetch all data
+        // ========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Dashboard initializing...');
+            
+            // Load all dashboard components
+            fetchStockData();
+            fetchBayAreaNews();
+            loadAILearningPath();
+            updateTimestamp();
+            
+            // Start auto-refresh
+            startAutoRefresh();
+            
+            console.log('Dashboard loaded successfully!');
+        });
+
+        /* ========================================
+           NOTES FOR LEARNING:
+           
+           This dashboard demonstrates several key web development concepts:
+           
+           1. HTML STRUCTURE: Semantic HTML with clear sections
+           2. CSS STYLING: Modern CSS with variables, flexbox, and grid
+           3. RESPONSIVE DESIGN: Works on desktop and mobile
+           4. JAVASCRIPT: Async data fetching, DOM manipulation
+           5. CHARTS: Chart.js for data visualization
+           6. ANIMATIONS: CSS transitions and keyframe animations
+           
+           TO EXTEND THIS PROJECT:
+           - Replace sample data with real APIs:
+             * Stocks: Alpha Vantage, IEX Cloud, Finnhub
+             * News: NewsAPI.org, GNews API
+           - Add user authentication
+           - Implement data persistence with localStorage
+           - Add more interactive features
+           - Create a backend with Node.js/Python
+           
+           RESOURCES TO LEARN MORE:
+           - MDN Web Docs: https://developer.mozilla.org
+           - Chart.js Docs: https://www.chartjs.org
+           - JavaScript.info: https://javascript.info
+           - CSS-Tricks: https://css-tricks.com
+           ======================================== */
+    </script>
+</body>
+</html>
